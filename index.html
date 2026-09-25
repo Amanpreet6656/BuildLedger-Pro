@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Construction Worker & Payroll Manager | निर्माण श्रमिक एवं वेतन प्रबंधक</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter & Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Poppins', 'sans-serif']
+                    },
+                    colors: {
+                        construction: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                            850: '#78350f',
+                            900: '#451a03'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+        .fade-in {
+            animation: fadeIn 0.2s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .break-words-custom {
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+        button, input, select {
+            touch-action: manipulation;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans h-full flex flex-col justify-between selection:bg-amber-500 selection:text-white transition-colors duration-200">
+
+    <header class="bg-slate-900 border-b-4 border-amber-500 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center space-x-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center text-slate-950 font-bold text-lg shadow-inner flex-shrink-0">
+                    <i class="fa-solid fa-hard-hat"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="font-heading text-sm sm:text-base font-bold tracking-tight text-white flex flex-wrap items-center gap-1.5 truncate">
+                        <span>BuildLedger Pro</span>
+                        <span class="text-[10px] bg-amber-500/20 text-amber-400 border border-amber-500/30 px-2 py-0.5 rounded-full font-sans uppercase font-semibold">Active</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-400 truncate" data-en="Construction Worker & Payroll Manager" data-hi="निर्माण श्रमिक एवं वेतन प्रबंधक (Construction Worker & Payroll Manager)">Construction Worker & Payroll Manager</p>
+                </div>
+            </div>
+
+            <!-- Top Actions: Dark Mode, Language Toggle & Add Worker Button -->
+            <div class="flex items-center space-x-2 flex-shrink-0">
+                <!-- Dark Mode Toggle Button -->
+                <button id="darkModeToggleBtn" onclick="toggleDarkMode()" title="Toggle Dark/Light Mode" class="flex items-center justify-center w-9 h-9 bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 rounded-xl text-sm transition shadow-sm">
+                    <i id="darkModeIcon" class="fa-solid fa-moon"></i>
+                </button>
+
+                <!-- Language Toggle Button -->
+                <button id="langToggleBtn" onclick="toggleLanguage()" class="flex items-center space-x-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition shadow-sm">
+                    <i class="fa-solid fa-globe text-amber-400"></i>
+                    <span id="langText">हिन्दी (Hindi) / English</span>
+                </button>
+
+                <!-- Add Worker Button -->
+                <button onclick="openModal()" class="flex items-center space-x-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-md transition transform active:scale-95">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span data-en="Add Worker" data-hi="मजदूर जोड़ें (Add Worker)">Add Worker</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm sticky top-[61px] sm:top-[65px] z-20 transition-colors">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex space-x-2 overflow-x-auto py-2">
+            <button onclick="switchTab('roster')" id="tabRosterBtn" class="flex items-center space-x-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap bg-amber-500 text-slate-950 shadow-sm">
+                <i class="fa-solid fa-users-rectangle"></i>
+                <span data-en="Workers & Ledger" data-hi="मजदूर एवं खाता (Workers & Ledger)">Workers & Ledger</span>
+            </button>
+            <button onclick="switchTab('attendance')" id="tabAttendanceBtn" class="flex items-center space-x-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span data-en="Daily Attendance" data-hi="दैनिक उपस्थिति (Daily Attendance)">Daily Attendance</span>
+            </button>
+        </div>
+    </div>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 space-y-5">
+
+        <!-- Notification Toast -->
+        <div id="toast" class="hidden fixed bottom-6 right-4 left-4 sm:left-auto z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl border-l-4 border-amber-500 flex items-center space-x-3 transition transform duration-300">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-amber-400 text-lg flex-shrink-0"></i>
+            <div class="min-w-0">
+                <p id="toastTitle" class="font-bold text-sm">Success</p>
+                <p id="toastMsg" class="text-xs text-slate-300 break-words-custom">Action completed successfully.</p>
+            </div>
+        </div>
+
+        <!-- Dashboard Summary Cards with mobile price collapsing protection -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <!-- Total Workers -->
+            <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 flex items-center justify-between transition-colors">
+                <div class="min-w-0 pr-2">
+                    <p class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate" data-en="Total Workers" data-hi="कुल मजदूर (Total Workers)">Total Workers</p>
+                    <h3 id="statTotalWorkers" class="text-base sm:text-2xl font-bold font-heading text-slate-900 dark:text-white mt-0.5 truncate">0</h3>
+                    <span class="text-[9px] sm:text-[10px] text-emerald-600 dark:text-emerald-400 font-medium bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-full inline-block mt-1 truncate" data-en="Active site" data-hi="सक्रिय साइट (Active Site)">Active site</span>
+                </div>
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400 flex items-center justify-center text-base sm:text-xl shadow-sm flex-shrink-0">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+            </div>
+
+            <!-- Total Payroll -->
+            <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 flex items-center justify-between transition-colors">
+                <div class="min-w-0 pr-2">
+                    <p class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate" data-en="Total Payroll" data-hi="कुल वेतन (Total Payroll)">Total Payroll</p>
+                    <h3 id="statTotalPayroll" class="text-base sm:text-2xl font-bold font-heading text-slate-900 dark:text-white mt-0.5 tracking-tight break-words-custom">₹0</h3>
+                    <span class="text-[9px] sm:text-[10px] text-blue-600 dark:text-blue-400 font-medium bg-blue-50 dark:bg-blue-950/50 px-2 py-0.5 rounded-full inline-block mt-1 truncate" data-en="Earned" data-hi="अर्जित (Earned)">Earned</span>
+                </div>
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-blue-100 dark:bg-blue-950/50 text-blue-700 dark:text-blue-400 flex items-center justify-center text-base sm:text-xl shadow-sm flex-shrink-0">
+                    <i class="fa-solid fa-calculator"></i>
+                </div>
+            </div>
+
+            <!-- Total Advance Given -->
+            <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 flex items-center justify-between transition-colors">
+                <div class="min-w-0 pr-2">
+                    <p class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate" data-en="Total Advance" data-hi="कुल एडवांस (Total Advance)">Total Advance</p>
+                    <h3 id="statTotalAdvance" class="text-base sm:text-2xl font-bold font-heading text-slate-900 dark:text-white mt-0.5 tracking-tight break-words-custom">₹0</h3>
+                    <span class="text-[9px] sm:text-[10px] text-amber-600 dark:text-amber-400 font-medium bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 rounded-full inline-block mt-1 truncate" data-en="Given money" data-hi="दिया गया नकद (Given Cash)">Given money</span>
+                </div>
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-base sm:text-xl shadow-sm flex-shrink-0">
+                    <i class="fa-solid fa-hand-holding-dollar"></i>
+                </div>
+            </div>
+
+            <!-- Total Balance Remaining -->
+            <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 flex items-center justify-between transition-colors">
+                <div class="min-w-0 pr-2">
+                    <p class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate" data-en="Balance Due" data-hi="बकाया (Balance Due)">Balance Due</p>
+                    <h3 id="statTotalBalance" class="text-base sm:text-2xl font-bold font-heading text-rose-600 dark:text-rose-400 mt-0.5 tracking-tight break-words-custom">₹0</h3>
+                    <span class="text-[9px] sm:text-[10px] text-rose-600 dark:text-rose-400 font-medium bg-rose-50 dark:bg-rose-950/50 px-2 py-0.5 rounded-full inline-block mt-1 truncate" data-en="To pay" data-hi="कितना देना है (To Pay)">To pay</span>
+                </div>
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-400 flex items-center justify-center text-base sm:text-xl shadow-sm flex-shrink-0">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                </div>
+            </div>
+        </div>
+
+        <div id="sectionRoster" class="space-y-4">
+            <!-- Controls & Search Toolbar -->
+            <div class="bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 transition-colors">
+                <div class="relative w-full sm:w-80">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </span>
+                    <input type="text" id="searchInput" oninput="filterWorkers()" placeholder="Search worker by name..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition" data-en-placeholder="Search worker by name..." data-hi-placeholder="नाम से मजदूर खोजें (Search Worker)...">
+                </div>
+
+                <div class="flex items-center space-x-2 w-full sm:w-auto justify-end">
+                    <button onclick="exportData()" class="px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-1.5 border border-slate-300 dark:border-slate-700">
+                        <i class="fa-solid fa-download text-slate-500"></i>
+                        <span data-en="Export CSV" style="display:none;" data-hi="CSV निर्यात (Export CSV)">Export CSV</span>
+                    </button>
+                    <button onclick="clearAllData()" class="px-3.5 py-2.5 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-400 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-1.5 border border-rose-200 dark:border-rose-900/50">
+                        <i class="fa-solid fa-trash-can text-rose-500"></i>
+                        <span data-en="Reset" data-hi="रीसेट (Reset Data)">Reset</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Workers Table Container -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden transition-colors">
+                <div class="px-4 sm:px-6 py-3.5 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-slate-50/50 dark:bg-slate-800/50">
+                    <h3 class="font-heading font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base flex items-center gap-2 truncate">
+                        <i class="fa-solid fa-list-check text-amber-500 flex-shrink-0"></i>
+                        <span class="truncate" data-en="Worker Rosters & Account Ledger" data-hi="मजदूर सूची एवं खाता (Worker Rosters)">Worker Rosters & Account Ledger</span>
+                    </h3>
+                    <span id="workerCountBadge" class="text-xs font-semibold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 px-2.5 py-1 rounded-full flex-shrink-0">0 Workers</span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[780px]">
+                        <thead>
+                            <tr class="bg-slate-100/70 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 text-xs font-semibold uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
+                                <th class="py-3 px-4 sm:px-6" data-en="Worker Name" data-hi="मजदूर का नाम (Worker Name)">Worker Name</th>
+                                <th class="py-3 px-4" data-en="Pay / Day" data-hi="प्रति दिन वेतन (Pay / Day)">Pay / Day</th>
+                                <th class="py-3 px-4" data-en="Starting Date" data-hi="ारंभ तिथि (Start Date)">Starting Date</th>
+                                <th class="py-3 px-4 text-center" data-en="Working Days" data-hi="कार्य दिवस (Working Days)">Working Days</th>
+                                <th class="py-3 px-4 text-right" data-en="Total Pay" data-hi="कुल वेतन (Total Pay)">Total Pay</th>
+                                <th class="py-3 px-4 text-right" data-en="Given (Advance)" data-hi="दिया गया एडवांस (Given Advance)">Given (Advance)</th>
+                                <th class="py-3 px-4 text-right" data-en="Balance Due (Owe)" data-hi="कितना देना है (Balance Due)">Balance Due (Owe)</th>
+                                <th class="py-3 px-4 sm:px-6 text-center" data-en="Actions" data-hi="कार्रवाई (Actions)">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="workersTableBody" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="hidden py-14 text-center px-4">
+                    <div class="w-14 h-14 bg-amber-50 dark:bg-amber-950/50 text-amber-500 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl border border-amber-200 dark:border-amber-900/50">
+                        <i class="fa-solid fa-helmet-safety"></i>
+                    </div>
+                    <h4 class="font-heading font-bold text-slate-700 dark:text-slate-200 text-base" data-en="No workers added yet" data-hi="अभी तक कोई मजदूर नहीं जोड़ा गया (No Workers Added)">No workers added yet</h4>
+                    <p class="text-xs text-slate-400 mt-1 max-w-sm mx-auto" data-en="Click on 'Add Worker' to start managing construction payroll and daily attendance." data-hi="निर्माण वेतन और उपस्थिति प्रबंधित करने के लिए 'मजदूर जोड़ें' पर क्लिक करें।">Click on 'Add Worker' to start managing construction payroll.</p>
+                    <button onclick="openModal()" class="mt-4 inline-flex items-center space-x-2 bg-amber-500 hover:bg-amber-600 text-slate-950 px-4 py-2.5 rounded-xl text-xs font-bold shadow transition">
+                        <i class="fa-solid fa-plus"></i>
+                        <span data-en="Add First Worker" data-hi="पहला मजदूर जोड़ें (Add First Worker)">Add First Worker</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="sectionAttendance" class="hidden space-y-4">
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 transition-colors">
+                <div class="flex items-center space-x-3 w-full sm:w-auto min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400 flex items-center justify-center text-lg flex-shrink-0">
+                        <i class="fa-solid fa-calendar-day"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="font-heading font-bold text-slate-900 dark:text-white text-sm sm:text-base truncate" data-en="Daily Attendance Sheet" data-hi="दैनिक उपस्थिति शीट (Daily Attendance Sheet)">Daily Attendance Sheet</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 truncate" data-en="Mark Present (1), Half-Day (0.5) or Absent (0) per date" data-hi="पूरी हाज़िर (1), आधी हाज़िर (0.5), ग़ैरहाज़िर (0) दर्ज करें">Mark Full, Half or Absent per date</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-2 w-full sm:w-auto justify-end flex-shrink-0">
+                    <label class="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase" data-en="Select Date:" data-hi="तिथि चुनें (Date):">Select Date:</label>
+                    <input type="date" id="attendanceDateInput" onchange="renderAttendanceSheet()" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+            </div>
+
+            <!-- Attendance Table -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden transition-colors">
+                <div class="px-4 sm:px-6 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 flex justify-between items-center">
+                    <span id="attendanceDateBadge" class="text-xs font-bold text-slate-700 dark:text-slate-300">Date: Today</span>
+                    <span class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-en="Auto-updates worker pay & days" data-hi="वेतन और दिन स्वतः अपडेट होते हैं (Auto-Updates)">Auto-updates pay</span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[650px]">
+                        <thead>
+                            <tr class="bg-slate-100/70 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 text-xs font-semibold uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
+                                <th class="py-3 px-4 sm:px-6" data-en="Worker Name" data-hi="मजदूर का नाम (Worker Name)">Worker Name</th>
+                                <th class="py-3 px-4" data-en="Pay / Day" data-hi="प्रति दिन वेतन (Pay / Day)">Pay / Day</th>
+                                <th class="py-3 px-4 text-center" data-en="Attendance Status" data-hi="उपस्थिति स्थिति (Attendance Status)">Attendance Status</th>
+                                <th class="py-3 px-4 text-right" data-en="Total Working Days & Pay" data-hi="कुल दिन एवं वेतन (Total Days & Pay)">Total Working Days & Pay</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTableBody" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty Attendance State -->
+                <div id="attendanceEmptyState" class="hidden py-14 text-center px-4">
+                    <div class="w-14 h-14 bg-slate-100 dark:bg-slate-800 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
+                        <i class="fa-solid fa-users-slash"></i>
+                    </div>
+                    <h4 class="font-heading font-bold text-slate-700 dark:text-slate-200 text-base" data-en="No workers available for attendance" data-hi="उपस्थिति के लिए कोई मजदूर उपलब्ध नहीं (No Workers)">No workers available for attendance</h4>
+                    <p class="text-xs text-slate-400 mt-1" data-en="Please add workers in the roster tab first." data-hi="कृपया पहले रोस्टर टैब में मजदूर जोड़ें।">Please add workers in the roster tab first.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="workerModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 dark:border-slate-800 fade-in my-auto">
+            <div class="bg-slate-900 px-5 sm:px-6 py-4 text-white flex justify-between items-center border-b-4 border-amber-500">
+                <div class="flex items-center space-x-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-amber-500 flex items-center justify-center text-slate-950 font-bold">
+                        <i id="modalIcon" class="fa-solid fa-user-plus text-sm"></i>
+                    </div>
+                    <h3 id="modalTitle" class="font-heading font-bold text-base" data-en="Add Worker Profile" data-hi="मजदूर प्रोफ़ाइल जोड़ें (Add Worker Profile)">Add Worker Profile</h3>
+                </div>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="workerForm" onsubmit="handleFormSubmit(event)" class="p-5 sm:p-6 space-y-4">
+                <input type="hidden" id="workerId">
+
+                <!-- Worker Name -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1" data-en="Worker Full Name *" data-hi="मजदूर का पूरा नाम * (Worker Name)">Worker Full Name *</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-user"></i>
+                        </span>
+                        <input type="text" id="workerName" required placeholder="e.g. Ramesh Kumar / रामेश कुमार" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition">
+                    </div>
+                </div>
+
+                <!-- Pay Per Day & Starting Date Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1" data-en="Pay Per Day (₹) *" data-hi="प्रति दिन वेतन (₹) * (Pay Per Day)">Pay Per Day (₹) *</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-semibold">₹</span>
+                            <input type="number" id="payPerDay" required min="0" step="any" oninput="calculatePayroll()" placeholder="500" class="w-full pl-8 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1" data-en="Starting Date *" data-hi="ारंभ तिथि * (Starting Date)">Starting Date *</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-regular fa-calendar"></i>
+                            </span>
+                            <input type="date" id="startDate" required class="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Initial Working Days & Advance / Given Money Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1" data-en="Initial Working Days *" data-hi="शुरुआती कार्य दिवस * (Initial Days)">Initial Working Days *</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-business-time"></i>
+                            </span>
+                            <input type="number" id="workingDays" required min="0" step="0.5" oninput="calculatePayroll()" placeholder="0" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1" data-en="Advance / Given Money (₹)" data-hi="दिया गया एडवांस (₹) (Advance Given)">Advance / Given Money (₹)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-semibold">₹</span>
+                            <input type="number" id="givenMoney" min="0" step="any" oninput="calculatePayroll()" value="0" placeholder="0" class="w-full pl-8 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Auto-Calculated Ledger Box -->
+                <div class="bg-amber-50/70 dark:bg-slate-800/80 border border-amber-200 dark:border-slate-700 rounded-2xl p-4 space-y-2">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-amber-900 dark:text-amber-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-calculator text-amber-600 dark:text-amber-400"></i>
+                        <span data-en="Live Financial Summary" data-hi="प्रत्यक्ष वित्तीय सारांश (Live Summary)">Live Financial Summary</span>
+                    </h4>
+                    <div class="grid grid-cols-2 gap-4 pt-1">
+                        <div>
+                            <span class="text-xs text-slate-600 dark:text-slate-400 block" data-en="Total Pay:" data-hi="कुल वेतन (Total Pay):">Total Pay:</span>
+                            <span id="previewTotalPay" class="font-heading font-bold text-slate-900 dark:text-white text-base sm:text-lg break-words-custom">₹0</span>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-600 dark:text-slate-400 block" data-en="Balance Due:" data-hi="बकाया राशि (Balance Due):">Balance Due:</span>
+                            <span id="previewBalanceDue" class="font-heading font-bold text-rose-600 dark:text-rose-400 text-base sm:text-lg break-words-custom">₹0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Actions -->
+                <div class="flex items-center justify-end space-x-3 pt-2">
+                    <button type="button" onclick="closeModal()" class="px-5 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-semibold transition" data-en="Cancel" data-hi="रद्द करें (Cancel)">Cancel</button>
+                    <button type="submit" class="px-6 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl text-sm font-bold shadow-md transition" data-en="Save Worker" data-hi="सुरक्षित करें (Save Worker)">Save Worker</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="settleModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-sm w-full overflow-hidden border border-slate-200 dark:border-slate-800 fade-in my-auto">
+            <div class="bg-slate-900 px-5 sm:px-6 py-4 text-white flex justify-between items-center border-b-4 border-amber-500">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center text-slate-950 font-bold">
+                        <i class="fa-solid fa-wallet text-sm"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-base" data-en="Pay / Settle Balance" data-hi="भुगतान समाधान (Settle Payment)">Pay / Settle Balance</h3>
+                </div>
+                <button onclick="closeSettleModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="settleForm" onsubmit="handleSettleSubmit(event)" class="p-5 sm:p-6 space-y-4">
+                <input type="hidden" id="settleWorkerId">
+                <div>
+                    <p id="settleWorkerNameDisplay" class="font-heading font-bold text-slate-900 dark:text-white text-base mb-1">Worker Name</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-2" data-en="Enter the amount you are paying now to update advance/given money." data-hi="दी जा रही नकद राशि दर्ज करें (Enter Payment Amount).">Enter payment amount to update balance.</p>
+                </div>
+
+                <div class="bg-slate-50 dark:bg-slate-800 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1">
+                    <div class="flex justify-between text-xs text-slate-600 dark:text-slate-300">
+                        <span data-en="Current Balance Due:" data-hi="वर्तमान बकाया (Current Due):">Current Balance Due:</span>
+                        <span id="settleCurrentBalance" class="font-bold text-slate-900 dark:text-white">₹0</span>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1" data-en="Amount Paying Now (₹) *" data-hi="अभी दी जाने वाली राशि (₹) * (Payment Amount)">Amount Paying Now (₹) *</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-semibold">₹</span>
+                        <input type="number" id="paymentAmount" required min="1" step="any" placeholder="500" class="w-full pl-8 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 transition">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end space-x-3 pt-2">
+                    <button type="button" onclick="closeSettleModal()" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-semibold transition" data-en="Cancel" data-hi="रद्द करें (Cancel)">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold shadow transition" data-en="Confirm Payment" data-hi="पुष्टि करें (Confirm)">Confirm Payment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="customModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4 border border-slate-200 dark:border-slate-800 fade-in">
+            <div id="customModalIconContainer" class="w-12 h-12 rounded-full bg-amber-100 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto text-xl">
+                <i id="customModalIcon" class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <h4 id="customModalTitle" class="font-heading font-bold text-slate-900 dark:text-white text-base">Are you sure?</h4>
+                <p id="customModalMessage" class="text-xs text-slate-500 dark:text-slate-400 mt-1">This action cannot be undone.</p>
+            </div>
+            <div id="customModalActions" class="flex space-x-2 pt-2">
+                <button id="customModalCancelBtn" onclick="closeCustomModal()" class="flex-1 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold transition">Cancel</button>
+                <button id="customModalConfirmBtn" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-slate-900 border-t border-slate-800 text-slate-400 py-6 text-center text-xs mt-12">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p class="flex items-center gap-1.5 justify-center">
+                <i class="fa-solid fa-helmet-safety text-amber-500"></i>
+                <span>BuildLedger Pro &bull; Construction Worker & Payroll System</span>
+            </p>
+            <p class="text-slate-500" data-en="Optimized for mobile & tablet builders." data-hi="मोबाइल और टैबलेट के लिए अनुकूलित (Mobile Optimized)।">Optimized for mobile & tablet builders.</p>
+        </div>
+    </footer>
+
+    <script>
+        // State Management
+        let workers = JSON.parse(localStorage.getItem('buildledger_workers')) || [
+            { id: '1', name: 'Ramesh Kumar (रमेश कुमार)', payPerDay: 600, startDate: '2026-03-01', workingDays: 12, givenMoney: 2000 },
+            { id: '2', name: 'Suresh Mistri (सुरेश मिस्त्री)', payPerDay: 850, startDate: '2026-03-05', workingDays: 10, givenMoney: 5000 }
+        ];
+
+        // Attendance Record Map: { "YYYY-MM-DD": { workerId: statusValue } }
+        // statusValue: 1 = Present (Full), 0.5 = Half-Day, 0 = Absent
+        let attendanceRecords = JSON.parse(localStorage.getItem('buildledger_attendance')) || {};
+
+        let currentLang = localStorage.getItem('buildledger_lang') || 'en';
+        let currentDarkMode = localStorage.getItem('buildledger_dark') === 'true';
+        let currentTab = 'roster';
+
+        // Initialize App on Load
+        window.onload = function() {
+            applyDarkMode(currentDarkMode);
+            setLanguage(currentLang);
+            const todayStr = new Date().toISOString().slice(0, 10);
+            document.getElementById('attendanceDateInput').value = todayStr;
+            renderWorkers();
+            renderAttendanceSheet();
+        };
+
+        // Dark Mode Toggle System
+        function toggleDarkMode() {
+            currentDarkMode = !currentDarkMode;
+            localStorage.setItem('buildledger_dark', currentDarkMode);
+            applyDarkMode(currentDarkMode);
+        }
+
+        function applyDarkMode(isDark) {
+            const htmlEl = document.documentElement;
+            const iconEl = document.getElementById('darkModeIcon');
+            if (isDark) {
+                htmlEl.classList.add('dark');
+                iconEl.className = 'fa-solid fa-sun';
+            } else {
+                htmlEl.classList.remove('dark');
+                iconEl.className = 'fa-solid fa-moon';
+            }
+        }
+
+        // Tab Switching
+        function switchTab(tab) {
+            currentTab = tab;
+            const rosterBtn = document.getElementById('tabRosterBtn');
+            const attendanceBtn = document.getElementById('tabAttendanceBtn');
+            const rosterSec = document.getElementById('sectionRoster');
+            const attendanceSec = document.getElementById('sectionAttendance');
+
+            if (tab === 'roster') {
+                rosterBtn.className = "flex items-center space-x-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap bg-amber-500 text-slate-950 shadow-sm";
+                attendanceBtn.className = "flex items-center space-x-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700";
+                rosterSec.classList.remove('hidden');
+                attendanceSec.classList.add('hidden');
+                renderWorkers();
+            } else {
+                attendanceBtn.className = "flex items-center space-x-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap bg-amber-500 text-slate-950 shadow-sm";
+                rosterBtn.className = "flex items-center space-x-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700";
+                attendanceSec.classList.remove('hidden');
+                rosterSec.classList.add('hidden');
+                renderAttendanceSheet();
+            }
+        }
+
+        // Bilingual Toggle with brackets support
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'hi' : 'en';
+            localStorage.setItem('buildledger_lang', currentLang);
+            setLanguage(currentLang);
+            if (currentTab === 'roster') renderWorkers();
+            else renderAttendanceSheet();
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            const elements = document.querySelectorAll('[data-en]');
+            elements.forEach(el => {
+                const text = el.getAttribute(`data-${lang}`);
+                if (text) el.textContent = text;
+            });
+
+            const inputs = document.querySelectorAll('[data-en-placeholder]');
+            inputs.forEach(input => {
+                const ph = input.getAttribute(`data-${lang}-placeholder`);
+                if (ph) input.placeholder = ph;
+            });
+
+            document.getElementById('langText').textContent = lang === 'en' ? 'हिन्दी (Hindi) / English' : 'English / हिन्दी (Hindi)';
+        }
+
+        // Calculate total working days for a worker (Base manual days + sum of attendance marks)
+        function getComputedWorkingDays(workerId, baseDays) {
+            let attendanceSum = 0;
+            for (const dateKey in attendanceRecords) {
+                if (attendanceRecords[dateKey][workerId] !== undefined) {
+                    attendanceSum += Number(attendanceRecords[dateKey][workerId]);
+                }
+            }
+            return Number(baseDays) + attendanceSum;
+        }
+
+        // Financial Calculations helper
+        function calculateWorkerFinancials(worker) {
+            const totalWorkingDays = getComputedWorkingDays(worker.id, worker.workingDays);
+            const totalPay = Number(worker.payPerDay) * totalWorkingDays;
+            const balanceDue = totalPay - Number(worker.givenMoney);
+            return { totalPay, balanceDue, totalWorkingDays };
+        }
+
+        // Live calculation inside Add/Edit modal
+        function calculatePayroll() {
+            const payPerDay = parseFloat(document.getElementById('payPerDay').value) || 0;
+            const workingDays = parseFloat(document.getElementById('workingDays').value) || 0;
+            const givenMoney = parseFloat(document.getElementById('givenMoney').value) || 0;
+
+            const totalPay = payPerDay * workingDays;
+            const balanceDue = totalPay - givenMoney;
+
+            document.getElementById('previewTotalPay').textContent = '₹' + totalPay.toLocaleString('en-IN');
+            const balanceEl = document.getElementById('previewBalanceDue');
+            balanceEl.textContent = '₹' + balanceDue.toLocaleString('en-IN');
+            balanceEl.className = balanceDue < 0 ? 'font-heading font-bold text-emerald-600 dark:text-emerald-400 text-base sm:text-lg break-words-custom' : 'font-heading font-bold text-rose-600 dark:text-rose-400 text-base sm:text-lg break-words-custom';
+        }
+
+        // Render Workers Table with mobile price collapsing protection
+        function renderWorkers(filteredList = null) {
+            const tbody = document.getElementById('workersTableBody');
+            const emptyState = document.getElementById('emptyState');
+            const dataToRender = filteredList || workers;
+
+            tbody.innerHTML = '';
+
+            if (dataToRender.length === 0) {
+                emptyState.classList.remove('hidden');
+                document.getElementById('workerCountBadge').textContent = `0 Workers`;
+                updateDashboardStats(workers);
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            document.getElementById('workerCountBadge').textContent = `${dataToRender.length} ${currentLang === 'hi' ? 'मजदूर (Workers)' : 'Workers'}`;
+
+            dataToRender.forEach(w => {
+                const { totalPay, balanceDue, totalWorkingDays } = calculateWorkerFinancials(w);
+                
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition border-b border-slate-200 dark:border-slate-800';
+                
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 sm:px-6">
+                        <div class="font-bold text-slate-900 dark:text-white break-words-custom">${escapeHtml(w.name)}</div>
+                        <div class="text-[11px] text-slate-400">ID: #${w.id}</div>
+                    </td>
+                    <td class="py-3.5 px-4 font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">₹${Number(w.payPerDay).toLocaleString('en-IN')}</td>
+                    <td class="py-3.5 px-4 text-slate-600 dark:text-slate-400 text-xs whitespace-nowrap">${formatDate(w.startDate)}</td>
+                    <td class="py-3.5 px-4 text-center">
+                        <span class="bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-bold px-2.5 py-1 rounded-lg text-xs whitespace-nowrap">${totalWorkingDays} ${currentLang === 'hi' ? 'दिन (Days)' : 'Days'}</span>
+                    </td>
+                    <td class="py-3.5 px-4 text-right font-bold text-slate-900 dark:text-white whitespace-nowrap">₹${totalPay.toLocaleString('en-IN')}</td>
+                    <td class="py-3.5 px-4 text-right font-semibold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">₹${Number(w.givenMoney).toLocaleString('en-IN')}</td>
+                    <td class="py-3.5 px-4 text-right font-bold whitespace-nowrap ${balanceDue < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                        ₹${balanceDue.toLocaleString('en-IN')}
+                    </td>
+                    <td class="py-3.5 px-4 sm:px-6 text-center">
+                        <div class="flex items-center justify-center space-x-1.5">
+                            <button onclick="openSettleModal('${w.id}')" title="Pay / Settle" class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 flex items-center justify-center transition flex-shrink-0">
+                                <i class="fa-solid fa-wallet text-xs"></i>
+                            </button>
+                            <button onclick="openEditModal('${w.id}')" title="Edit Worker" class="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50 flex items-center justify-center transition flex-shrink-0">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                            <button onclick="promptDeleteWorker('${w.id}', '${escapeHtml(w.name)}')" title="Delete Worker" class="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 flex items-center justify-center transition flex-shrink-0">
+                                <i class="fa-solid fa-trash text-xs"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            updateDashboardStats(workers);
+        }
+
+        // Attendance Sheet Renderer with Automated Pay Update
+        function renderAttendanceSheet() {
+            const dateStr = document.getElementById('attendanceDateInput').value || new Date().toISOString().slice(0, 10);
+            document.getElementById('attendanceDateBadge').textContent = `${currentLang === 'hi' ? 'दिनांक (Date)' : 'Date'}: ${formatDate(dateStr)}`;
+
+            const tbody = document.getElementById('attendanceTableBody');
+            const emptyState = document.getElementById('attendanceEmptyState');
+            tbody.innerHTML = '';
+
+            if (workers.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            if (!attendanceRecords[dateStr]) {
+                attendanceRecords[dateStr] = {};
+            }
+
+            workers.forEach(w => {
+                // Default attendance status: 1 (Present / Full Day)
+                const currentStatus = attendanceRecords[dateStr][w.id] !== undefined ? attendanceRecords[dateStr][w.id] : 1;
+                const totalWorkingDays = getComputedWorkingDays(w.id, w.workingDays);
+                const currentTotalPay = Number(w.payPerDay) * totalWorkingDays;
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition border-b border-slate-200 dark:border-slate-800';
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 sm:px-6">
+                        <div class="font-bold text-slate-900 dark:text-white break-words-custom">${escapeHtml(w.name)}</div>
+                        <div class="text-[11px] text-slate-400">ID: #${w.id}</div>
+                    </td>
+                    <td class="py-3.5 px-4 font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">₹${Number(w.payPerDay).toLocaleString('en-IN')}</td>
+                    <td class="py-3.5 px-4 text-center">
+                        <div class="inline-flex rounded-xl p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-x-1">
+                            <button onclick="setAttendance('${dateStr}', '${w.id}', 1)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${currentStatus === 1 ? 'bg-emerald-600 text-white shadow' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'}" data-en="Present (1)" data-hi="हाज़िर (1)">Present</button>
+                            <button onclick="setAttendance('${dateStr}', '${w.id}', 0.5)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${currentStatus === 0.5 ? 'bg-amber-500 text-slate-950 shadow' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'}" data-en="Half (0.5)" data-hi="आधा (0.5)">Half</button>
+                            <button onclick="setAttendance('${dateStr}', '${w.id}', 0)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${currentStatus === 0 ? 'bg-rose-600 text-white shadow' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'}" data-en="Absent (0)" data-hi="ग़ैर (0)">Absent</button>
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                        <div class="font-bold text-slate-900 dark:text-white">₹${currentTotalPay.toLocaleString('en-IN')}</div>
+                        <div class="text-[11px] text-amber-700 dark:text-amber-400 font-semibold">${totalWorkingDays} ${currentLang === 'hi' ? 'कुल दिन (Total Days)' : 'Days'}</div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            updateDashboardStats(workers);
+        }
+
+        // Set Attendance mark for date and trigger automatic pay calculation & sync
+        function setAttendance(dateStr, workerId, status) {
+            if (!attendanceRecords[dateStr]) attendanceRecords[dateStr] = {};
+            attendanceRecords[dateStr][workerId] = status;
+            localStorage.setItem('buildledger_attendance', JSON.stringify(attendanceRecords));
+            renderAttendanceSheet();
+            showToast(currentLang === 'hi' ? 'उपस्थिति दर्ज हुई एवं वेतन स्वतः अपडेट हुआ' : 'Attendance marked & pay updated automatically');
+        }
+
+        // Update Dashboard Summary Stats
+        function updateDashboardStats(list) {
+            let totalWorkers = list.length;
+            let totalPayroll = 0;
+            let totalAdvance = 0;
+            let totalBalance = 0;
+
+            list.forEach(w => {
+                const { totalPay, balanceDue } = calculateWorkerFinancials(w);
+                totalPayroll += totalPay;
+                totalAdvance += Number(w.givenMoney);
+                totalBalance += balanceDue;
+            });
+
+            document.getElementById('statTotalWorkers').textContent = totalWorkers;
+            document.getElementById('statTotalPayroll').textContent = '₹' + totalPayroll.toLocaleString('en-IN');
+            document.getElementById('statTotalAdvance').textContent = '₹' + totalAdvance.toLocaleString('en-IN');
+            document.getElementById('statTotalBalance').textContent = '₹' + totalBalance.toLocaleString('en-IN');
+        }
+
+        // Modal Functions (Add / Edit)
+        function openModal(workerId = null) {
+            const modal = document.getElementById('workerModal');
+            const form = document.getElementById('workerForm');
+            form.reset();
+            document.getElementById('workerId').value = '';
+
+            if (workerId) {
+                document.getElementById('modalTitle').textContent = currentLang === 'hi' ? 'मजदूर प्रोफ़ाइल संपादित करें (Edit Profile)' : 'Edit Worker Profile';
+                document.getElementById('modalIcon').className = 'fa-solid fa-pen text-sm';
+                
+                const worker = workers.find(w => w.id === workerId);
+                if (worker) {
+                    document.getElementById('workerId').value = worker.id;
+                    document.getElementById('workerName').value = worker.name;
+                    document.getElementById('payPerDay').value = worker.payPerDay;
+                    document.getElementById('startDate').value = worker.startDate;
+                    document.getElementById('workingDays').value = worker.workingDays;
+                    document.getElementById('givenMoney').value = worker.givenMoney;
+                }
+            } else {
+                document.getElementById('modalTitle').textContent = currentLang === 'hi' ? 'नया मजदूर प्रोफ़ाइल जोड़ें (Add Worker)' : 'Add Worker Profile';
+                document.getElementById('modalIcon').className = 'fa-solid fa-user-plus text-sm';
+                document.getElementById('startDate').valueAsDate = new Date();
+                document.getElementById('workingDays').value = 0;
+                document.getElementById('givenMoney').value = 0;
+            }
+
+            calculatePayroll();
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('workerModal').classList.add('hidden');
+        }
+
+        function openEditModal(workerId) {
+            openModal(workerId);
+        }
+
+        // Form Submit Handler (Add or Update)
+        function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const id = document.getElementById('workerId').value;
+            const name = document.getElementById('workerName').value.trim();
+            const payPerDay = parseFloat(document.getElementById('payPerDay').value);
+            const startDate = document.getElementById('startDate').value;
+            const workingDays = parseFloat(document.getElementById('workingDays').value);
+            const givenMoney = parseFloat(document.getElementById('givenMoney').value) || 0;
+
+            if (id) {
+                const index = workers.findIndex(w => w.id === id);
+                if (index !== -1) {
+                    workers[index] = { ...workers[index], name, payPerDay, startDate, workingDays, givenMoney };
+                    showToast(currentLang === 'hi' ? 'मजदूर रिकॉर्ड सफलतापूर्वक अपडेट किया गया!' : 'Worker record successfully updated!');
+                }
+            } else {
+                const newWorker = {
+                    id: Date.now().toString().slice(-6),
+                    name,
+                    payPerDay,
+                    startDate,
+                    workingDays,
+                    givenMoney
+                };
+                workers.unshift(newWorker);
+                showToast(currentLang === 'hi' ? 'नया मजदूर सफलतापूर्वक जोड़ा गया!' : 'New worker successfully added!');
+            }
+
+            saveAndRefresh();
+            closeModal();
+        }
+
+        // Settle / Pay Modal Functions
+        function openSettleModal(workerId) {
+            const worker = workers.find(w => w.id === workerId);
+            if (!worker) return;
+
+            const { balanceDue } = calculateWorkerFinancials(worker);
+
+            document.getElementById('settleWorkerId').value = worker.id;
+            document.getElementById('settleWorkerNameDisplay').textContent = worker.name;
+            document.getElementById('settleCurrentBalance').textContent = '₹' + balanceDue.toLocaleString('en-IN');
+            document.getElementById('paymentAmount').value = '';
+
+            document.getElementById('settleModal').classList.remove('hidden');
+        }
+
+        function closeSettleModal() {
+            document.getElementById('settleModal').classList.add('hidden');
+        }
+
+        function handleSettleSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('settleWorkerId').value;
+            const payment = parseFloat(document.getElementById('paymentAmount').value) || 0;
+
+            const worker = workers.find(w => w.id === id);
+            if (worker) {
+                worker.givenMoney = Number(worker.givenMoney) + payment;
+                saveAndRefresh();
+                closeSettleModal();
+                showToast(currentLang === 'hi' ? `₹${payment} का भुगतान दर्ज किया गया!` : `Payment of ₹${payment} recorded successfully!`);
+            }
+        }
+
+        // Permanently Delete Worker with Custom Modal
+        function promptDeleteWorker(workerId, workerName) {
+            const title = currentLang === 'hi' ? 'मजदूर हटाएं (Delete Worker)' : 'Delete Worker';
+            const msg = currentLang === 'hi' ? `क्या आप वाकई "${workerName}" को हटाना चाहते हैं?` : `Are you sure you want to delete "${workerName}"?`;
+            
+            showCustomModal(title, msg, () => {
+                workers = workers.filter(w => w.id !== workerId);
+                // Clean up attendance records for this worker
+                for (const d in attendanceRecords) {
+                    if (attendanceRecords[d][workerId] !== undefined) {
+                        delete attendanceRecords[d][workerId];
+                    }
+                }
+                localStorage.setItem('buildledger_attendance', JSON.stringify(attendanceRecords));
+                saveAndRefresh();
+                showToast(currentLang === 'hi' ? 'मजदूर स्थायी रूप से हटा दिया गया' : 'Worker deleted successfully');
+            });
+        }
+
+        // Custom Modal Controller
+        function showCustomModal(title, message, onConfirm) {
+            document.getElementById('customModalTitle').textContent = title;
+            document.getElementById('customModalMessage').textContent = message;
+            const confirmBtn = document.getElementById('customModalConfirmBtn');
+            
+            const newConfirmBtn = confirmBtn.cloneNode(true);
+            confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
+
+            newConfirmBtn.addEventListener('click', () => {
+                onConfirm();
+                closeCustomModal();
+            });
+
+            document.getElementById('customModal').classList.remove('hidden');
+        }
+
+        function closeCustomModal() {
+            document.getElementById('customModal').classList.add('hidden');
+        }
+
+        // Search / Filter
+        function filterWorkers() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = workers.filter(w => w.name.toLowerCase().includes(query));
+            renderWorkers(filtered);
+        }
+
+        // Persistence & Refresh
+        function saveAndRefresh() {
+            localStorage.setItem('buildledger_workers', JSON.stringify(workers));
+            if (currentTab === 'roster') renderWorkers();
+            else renderAttendanceSheet();
+        }
+
+        // Reset All Data
+        function clearAllData() {
+            const title = currentLang === 'hi' ? 'सभी डेटा रीसेट करें (Reset)' : 'Reset All Data';
+            const msg = currentLang === 'hi' ? 'चेतावनी: क्या आप सभी मजदूर और उपस्थिति डेटा हटाना चाहते हैं?' : 'Warning: This will clear all workers and attendance records. Proceed?';
+
+            showCustomModal(title, msg, () => {
+                workers = [];
+                attendanceRecords = {};
+                localStorage.removeItem('buildledger_attendance');
+                saveAndRefresh();
+                showToast(currentLang === 'hi' ? 'सभी डेटा साफ़ कर दिया गया है' : 'All data cleared');
+            });
+        }
+
+        // Export CSV Data
+        function exportData() {
+            if (workers.length === 0) {
+                showToast(currentLang === 'hi' ? 'निर्यात के लिए कोई डेटा नहीं है' : 'No data to export', 'error');
+                return;
+            }
+
+            let csv = 'ID,Worker Name,Pay Per Day,Starting Date,Working Days,Given Money,Total Pay,Balance Due\n';
+            workers.forEach(w => {
+                const { totalPay, balanceDue, totalWorkingDays } = calculateWorkerFinancials(w);
+                csv += `"${w.id}","${w.name}",${w.payPerDay},${w.startDate},${totalWorkingDays},${w.givenMoney},${totalPay},${balanceDue}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('href', url);
+            a.setAttribute('download', `buildledger_payroll_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+
+            showToast(currentLang === 'hi' ? 'CSV फ़ाइल सफलतापूर्वक डाउनलोड हो गई!' : 'CSV exported successfully!');
+        }
+
+        // Toast Notification System
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toastMsg');
+            const titleEl = document.getElementById('toastTitle');
+            const iconEl = document.getElementById('toastIcon');
+
+            msgEl.textContent = message;
+            if (type === 'success') {
+                titleEl.textContent = currentLang === 'hi' ? 'सफलता (Success)' : 'Success';
+                iconEl.className = 'fa-solid fa-circle-check text-amber-400 text-lg flex-shrink-0';
+            } else {
+                titleEl.textContent = currentLang === 'hi' ? 'सूचना (Notice)' : 'Notice';
+                iconEl.className = 'fa-solid fa-triangle-exclamation text-amber-400 text-lg flex-shrink-0';
+            }
+
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Date formatter helper
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length === 3) {
+                return `${parts[2]}/${parts[1]}/${parts[0]}`;
+            }
+            return dateStr;
+        }
+
+        // HTML Escape helper
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
