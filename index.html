@@ -2,7 +2,7 @@
 <html lang="en" class="h-full">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Construction Worker & Payroll Manager | निर्माण श्रमिक एवं वेतन प्रबंधक</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -638,7 +638,7 @@
                             <button onclick="openEditModal('${w.id}')" title="Edit Worker" class="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50 flex items-center justify-center transition flex-shrink-0">
                                 <i class="fa-solid fa-pen text-xs"></i>
                             </button>
-                            <button onclick="promptDeleteWorker('${w.id}', '${escapeHtml(w.name)}')" title="Delete Worker" class="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 flex items-center justify-center transition flex-shrink-0">
+                            <button onclick="promptDeleteWorker('${escapeHtml(w.id)}')" title="Delete Worker" class="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 flex items-center justify-center transition flex-shrink-0">
                                 <i class="fa-solid fa-trash text-xs"></i>
                             </button>
                         </div>
@@ -837,7 +837,9 @@
         }
 
         // Permanently Delete Worker with Custom Modal
-        function promptDeleteWorker(workerId, workerName) {
+        function promptDeleteWorker(workerId) {
+            const target = workers.find(w => w.id === workerId);
+            const workerName = target ? target.name : 'this worker';
             const title = currentLang === 'hi' ? 'मजदूर हटाएं (Delete Worker)' : 'Delete Worker';
             const msg = currentLang === 'hi' ? `क्या आप वाकई "${workerName}" को हटाना चाहते हैं?` : `Are you sure you want to delete "${workerName}"?`;
             
@@ -904,6 +906,14 @@
             });
         }
 
+        function escapeCsvCell(value) {
+            let str = String(value ?? '');
+            if (/^[=+\-@\t\r]/.test(str)) {
+                str = "'" + str;
+            }
+            return `"${str.replace(/"/g, '""')}"`;
+        }
+
         // Export CSV Data
         function exportData() {
             if (workers.length === 0) {
@@ -914,7 +924,7 @@
             let csv = 'ID,Worker Name,Pay Per Day,Starting Date,Working Days,Given Money,Total Pay,Balance Due\n';
             workers.forEach(w => {
                 const { totalPay, balanceDue, totalWorkingDays } = calculateWorkerFinancials(w);
-                csv += `"${w.id}","${w.name}",${w.payPerDay},${w.startDate},${totalWorkingDays},${w.givenMoney},${totalPay},${balanceDue}\n`;
+                csv += `${escapeCsvCell(w.id)},${escapeCsvCell(w.name)},${w.payPerDay},${escapeCsvCell(w.startDate)},${totalWorkingDays},${w.givenMoney},${totalPay},${balanceDue}\n`;
             });
 
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
